@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PCA — Redução de Dimensionalidade | Clássica e Quântica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-contatos">
+    <span class="rotulo">📞 Meus Contatos:</span>
+    <a href="https://www.inforpop.com" target="_blank" rel="noopener">www.inforpop.com</a>
+    <span>📱 WhatsApp: <a href="https://wa.me/5521999618643" target="_blank" rel="noopener">55 21 99961-8643</a></span>
+    <span>✉️ Email: <a href="mailto:inforpop@hotmail.com">inforpop@hotmail.com</a></span>
+    <span>🔗 LinkedIn: <a href="https://www.linkedin.com/in/pedro-paulo-ribeiro-pcd-1451498/" target="_blank" rel="noopener">Pedro Paulo Ribeiro</a></span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-texto">
+    <p class="sobretitulo">Projeto prático · Ciência de Dados</p>
+    <h1>PCA — Redução de Dimensionalidade</h1>
+    <p>Análise de Componentes Principais em Python: a versão <strong>clássica</strong> (scikit-learn) lado a lado com a versão <strong>quântica</strong> (qPCA, estimação de fase sobre a matriz densidade).</p>
+    <p class="autor">Pedro Paulo Ribeiro · Cientista de Dados · Desenvolvedor desde 1987</p>
+  </div>
+  <figure class="hero-img">
+    <img src="{{ url_for('static', filename='img/diploma_qualidade.png') }}" alt="Qualidade, Agilidade e Simplicidade — Diploma de Graduação em Ciência de Dados, UNINASSAU">
+    <figcaption>Qualidade · Agilidade · Simplicidade — Diploma de Ciência de Dados</figcaption>
+  </figure>
+</section>
+
+<main class="container">
+
+  <section class="painel-controles">
+    <div class="campo">
+      <label for="conjunto">Conjunto de dados</label>
+      <select id="conjunto">
+        {% for c in conjuntos %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="campo">
+      <label for="arquivo">ou envie um CSV</label>
+      <input type="file" id="arquivo" accept=".csv,.txt">
+    </div>
+    <div class="campo">
+      <label for="coluna_rotulo">Coluna de rótulo (opcional)</label>
+      <input type="text" id="coluna_rotulo" placeholder="ex.: classe">
+    </div>
+    <div class="campo campo-check">
+      <label><input type="checkbox" id="padronizar" checked> Padronizar (z-score)</label>
+    </div>
+    <button id="limpar-arquivo" class="botao-sec" type="button">Usar conjunto de exemplo</button>
+  </section>
+
+  <nav class="abas" role="tablist">
+    <button class="aba ativa" data-aba="classica" role="tab">🖥️ Computação Clássica</button>
+    <button class="aba" data-aba="quantica" role="tab">⚛️ Computação Quântica</button>
+  </nav>
+
+  <!-- ================= ABA CLÁSSICA ================= -->
+  <section id="aba-classica" class="conteudo-aba ativa">
+    <div class="barra-acao">
+      <div class="campo campo-inline">
+        <label for="c_ncomp">Componentes</label>
+        <input type="number" id="c_ncomp" value="2" min="1" max="64">
+      </div>
+      <button id="rodar-classico" class="botao">Executar PCA clássico</button>
+      <span class="status" id="status-classico"></span>
+    </div>
+
+    <div class="kpis" id="kpis-classico"></div>
+
+    <div class="grade">
+      <div class="cartao"><h3>Variância explicada por componente</h3><div id="g-scree" class="grafico"></div></div>
+      <div class="cartao"><h3>Projeção 2D (PC1 × PC2)</h3><div id="g-proj2d" class="grafico"></div></div>
+      <div class="cartao"><h3>Projeção 3D (PC1 × PC2 × PC3)</h3><div id="g-proj3d" class="grafico"></div></div>
+      <div class="cartao"><h3>Erro de reconstrução × nº de componentes</h3><div id="g-erro" class="grafico"></div></div>
+      <div class="cartao largo"><h3>Cargas (loadings) — peso de cada atributo nos componentes</h3><div id="g-cargas" class="grafico alto"></div></div>
+      <div class="cartao"><h3>Biplot — direção dos atributos</h3><div id="g-biplot" class="grafico"></div></div>
+      <div class="cartao"><h3>Atributos mais influentes</h3><div id="top-atributos" class="lista-top"></div></div>
+    </div>
+
+    <details class="explica">
+      <summary>Como funciona o PCA clássico</summary>
+      <ol>
+        <li>Centraliza (e opcionalmente padroniza) os dados: <code>X ← (X − μ) / σ</code>.</li>
+        <li>Calcula a matriz de covariância <code>C = XᵀX / (n − 1)</code>.</li>
+        <li>Decompõe <code>C = V Λ Vᵀ</code>: os autovetores <code>V</code> são os componentes principais; os autovalores <code>Λ</code>, a variância de cada um.</li>
+        <li>Projeta os dados nos <em>k</em> primeiros componentes: <code>Z = X V<sub>k</sub></code>. Custo típico: <code>O(n·d² + d³)</code>.</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- ================= ABA QUÂNTICA ================= -->
+  <section id="aba-quantica" class="conteudo-aba">
+    <div class="barra-acao">
+      <div class="campo campo-inline">
+        <label for="q_ncomp">Componentes</label>
+        <input type="number" id="q_ncomp" value="2" min="1" max="8">
+      </div>
+      <div class="campo campo-inline">
+        <label for="q_prec">Qubits de precisão (t)</label>
+        <input type="number" id="q_prec" value="7" min="3" max="10">
+      </div>
+      <div class="campo campo-inline">
+        <label for="q_shots">Shots</label>
+        <input type="number" id="q_shots" value="8192" min="256" max="200000" step="256">
+      </div>
+      <button id="rodar-quantico" class="botao botao-q">Executar qPCA</button>
+      <span class="status" id="status-quantico"></span>
+    </div>
+
+    <div class="kpis" id="kpis-quantico"></div>
+
+    <div class="grade">
+      <div class="cartao largo"><h3>Circuito qPCA (Lloyd–Mohseni–Rebentrost)</h3><div id="circuito" class="circuito"></div></div>
+      <div class="cartao largo"><h3>Histograma da estimação de fase — picos = componentes principais</h3><div id="g-hist" class="grafico alto"></div></div>
+      <div class="cartao"><h3>Autovalores: clássico × quântico</h3><div id="g-autoval" class="grafico"></div></div>
+      <div class="cartao"><h3>Projeção 2D com componentes quânticos</h3><div id="g-qproj" class="grafico"></div></div>
+      <div class="cartao"><h3>Matriz densidade ρ = XᵀX / tr(XᵀX)</h3><div id="g-rho" class="grafico"></div></div>
+      <div class="cartao"><h3>Codificação por amplitude — amostra 0</h3><div id="g-amp" class="grafico"></div></div>
+      <div class="cartao largo"><h3>Componentes recuperados</h3><div id="tabela-q" class="tabela-wrap"></div></div>
+    </div>
+
+    <details class="explica">
+      <summary>Como funciona o PCA quântico (qPCA)</summary>
+      <ol>
+        <li><strong>Codificação por amplitude:</strong> cada amostra vira o estado <code>|xᵢ⟩ = xᵢ/‖xᵢ‖</code> em <code>⌈log₂ d⌉</code> qubits. A mistura desses estados é a matriz densidade <code>ρ = XᵀX / tr(XᵀX)</code> — a covariância normalizada.</li>
+        <li><strong>Exponenciação da matriz densidade:</strong> usando cópias de ρ aplica-se <code>U = e<sup>2πiτρ</sup></code>.</li>
+        <li><strong>Estimação de fase (QPE)</strong> com <em>t</em> qubits: mede <code>k/2ᵗ ≈ τλⱼ</code> com probabilidade <code>λⱼ</code>. Os componentes de maior variância geram os picos mais altos.</li>
+        <li><strong>Tomografia:</strong> depois de medir um pico, o registrador de dados está no autovetor <code>uⱼ</code> — o componente principal.</li>
+      </ol>
+      <p>Custo teórico: <code>O(log d)</code> por componente com acesso quântico aos dados (QRAM), contra <code>O(d²)</code> ou mais no clássico. Neste app o circuito é <strong>simulado exatamente em NumPy</strong> e as medições são amostradas com shots finitos — o ruído estatístico é real; a decoerência de hardware não está incluída. Poucos qubits de precisão juntam autovalores próximos no mesmo pico (limite de resolução 1/2ᵗ).</p>
+    </details>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p>© Pedro Paulo Ribeiro · <a href="https://www.inforpop.com" target="_blank" rel="noopener">www.inforpop.com</a> · Python · Flask · scikit-learn · NumPy · Plotly</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
